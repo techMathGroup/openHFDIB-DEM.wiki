@@ -8,5 +8,21 @@ Note that in order for the tutorial to be fast to evaluate even on personal comp
 # DEM material properties
 
 # Running the case
+The case is run using ./Allrun script:
+
+`#!/bin/sh
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+
+rm -rf 0
+
+cp -r 0.org 0
+
+
+runApplication blockMesh     # mesh generation, see system/blockMeshDict
+
+application=`getApplication` # selects application (pimpleHFDIBFoam) from system/controlDict
+
+runApplication $application  # run the simulation itself
+
 
 # Results visualization
