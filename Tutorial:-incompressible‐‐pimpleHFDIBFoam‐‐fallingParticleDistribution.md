@@ -9,7 +9,7 @@ Note that in order for the tutorial to be fast to evaluate even on personal comp
 
 # Running the case
 The case is run using ./Allrun script:
-
+```
 `#!/bin/sh
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 
@@ -24,5 +24,5 @@ application=`getApplication` # selects application (pimpleHFDIBFoam) from system
 
 runApplication $application  # run the simulation itself
 
-
+```
 # Results visualization
