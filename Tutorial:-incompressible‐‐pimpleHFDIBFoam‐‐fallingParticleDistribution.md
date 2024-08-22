@@ -134,6 +134,34 @@ paraFOAM -touch # to create .OpenFOAM file for visualisation in paraview
 ```
 after the simulation ends, you may proceed to visualization and optional post-processing.
 # Results visualization
-Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the level of detail you wish to achieve. Let's stared with the minimalistic approach using only the paraview, Let enter following command in terminal opened in tutorial directory
+Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the level of detail you wish to achieve. 
+
+Let's start with the minimalistic approach using only the paraview, enter the following command in the terminal opened in the tutorial directory
 `paraFOAM`
+the paraview window should appear with a loaded file, in this case: "fallingParticleDistribution.OpenFOAM." To set an accurate display, check the boxes marked within red borders and then click Apply. See the figure below
+![PWOutput#1 0](https://github.com/user-attachments/assets/bd206ae9-9346-4736-aa25-7a16660ce6bb)
+
+The white rectangle should appear to adjust its position. Use options marked blue in the rectangle below or hold the left mouse button while moving with the mouse. Next, you must select the field you wish to display. For particle positions, select `lambda`; for the fluid velocity field, select `U`. The field is scaled according to the range available for a given time level. You may rescale it to fit your preferences. Follow the options marked red in the figure below. If you wish to display both fields simultaneously, you may use a transform filter. First, select the source you want to display this way. Next, click `ctrl` and `space` and write "transform." Select the filter and modify it according to the box marked in green in the figure below. Ensure both objects are visible, and select the fields you want to be displayed.  
+![PWOutput#2 0](https://github.com/user-attachments/assets/0393cac8-2dc5-40ed-924f-7ff62313b404)
+
+Alternatively, if you want to display both fields in one figure, you may apply the "threshold" filter to the lambda field with a value above 0.01, as depicted in the figure below and marked with green borders. Please ensure both objects are visible and the right field is selected.
+![PWOutput#3 0](https://github.com/user-attachments/assets/06d156ca-de2c-4b38-ad3b-ae68ddeb7aff)
+
+* The more advanced approach requires preprocessing using python3 scripts, which are also prepared in the directory. First, remove the initial time step by entering 
+
+`rm -rf 0/`
+
+next run 
+
+`python3 syncTimeLevels.py`
+
+please check that the script loaded time levels in the correct order and proceed. Next, merge all individual particle STL meshes into one for each time level by running
+
+`python3 merge_STL_outputFiles.py`
+
+If everything proceeded correctly, the time levels present should be renamed to integer values starting with 0, and the new directory `STLMerged/` should be present. Now to display results enter 
+
+`paraFOAM`
+
+
 
