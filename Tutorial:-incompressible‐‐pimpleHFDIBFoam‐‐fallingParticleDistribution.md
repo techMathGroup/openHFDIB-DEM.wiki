@@ -102,11 +102,19 @@ in which particle size distribution is defined in two dictionaries `distribution
 
 each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;` the first is for adaptive mesh refinement which can be enabled in dynamicMeshDict, the second is old option which will be removed in next major update. 
 
-With this the configuration of the DEM solver should be concluded and you may proceed to running the simulation. Or you may inspect other settings. However these are common for all OpenFOAM pimpleFOAM simulations. 
+The case setting is then concluded with prescription of gravity in 
 
+
+ "tutorialDirectory"/constant/g
+
+with `value           (9.81 0  0 );` as this tutorial is for CFD-DEM simulation we must include gravity for fluid flow as well with the use of the fvOptions see 
+
+ "tutorialDirectory"/system/fvOptions
+
+With this, the solver's configuration should be concluded, and you may proceed to run the simulation. You may also inspect other settings. However, these are common for all OpenFOAM pimpleFOAM-based cases. 
 
 # Running the case
-The case is run using ./Allrun script:
+The case is run using `./Allrun` or `bash Allrun` script:
 ```
 `#!/bin/sh
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
@@ -122,5 +130,6 @@ application=`getApplication` # selects application (pimpleHFDIBFoam) from system
 
 runApplication $application  # run the simulation itself
 
+paraFOAM -touch # to create .OpenFOAM file for visualisation in paraview
 ```
 # Results visualization
