@@ -140,7 +140,6 @@ icoSphere
     bodyGeom convex;
     sdBasedLambda false;
     interfaceSpan 1.0;
-    refineBuffers 1;
     timesToSetStatic 80;
     bodyAddition
     {
@@ -299,7 +298,7 @@ particleSize 7           //7 fractions, fraction sizes
 );
 ```
 
-Each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;` the first is for adaptive mesh refinement which can be enabled in dynamicMeshDict, the second is an old option to be removed in next major update. 
+Each particle dict should also include `sdBasedLambda false, ' which is an old option that will be removed in the next major update. 
 
 The case setting is then concluded by defining the gravity in 
 
