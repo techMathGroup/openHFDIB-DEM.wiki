@@ -221,7 +221,7 @@ The boundary condition at the fluid-solid interface is `U{BC  noSlip;}`, which i
 From the point of geometry, the `icoSphere` particle is convex, which leads to the `bodyGeom convex;` entry. Also, there is an option to freeze the simulated particle at a place after a prolonged period of it not moving. This is done via `timesToSetStatic 80`, which means that the `fullyCoupledBody` will be converted to `static` after 80 DEM time steps of inactivity.
 
 
-In this tutorial, a size distribution of particles of shape defined by `/constant/triSurface/icoSphere.stl` is generated at the begining of the simulation. The corresponding add model is `addModel distribution` and its settings are 
+In this tutorial, a size distribution of particles of shape defined by `/constant/triSurface/icoSphere.stl` is generated at the during the run time of the simulation. The corresponding add model is `addModel distribution` and its settings are 
 ```
 bodyAddition
 {
