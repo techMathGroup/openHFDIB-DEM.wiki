@@ -27,20 +27,20 @@ Right below the openFOAM head of the file is located `bodyNames()` list option. 
 
 next we enter global solver configurations, 
 * `interpolationSchemes` setting for immersed boundary method 
-*`surfaceThreshold` threshold for particle projection and interpolation schemes, 
-*`stepDEM` integration step for DEM solver working splitting global CFD integration step the inverse value is amount of DEM steps per one CFD iteration
-*`geometricD` active considered active directions(1) for active (-1) for inactive
-*`recordSimulation` boolean option to separately record the position of particles at a given time 
-*`recordFirstTimeStep` boolean option to record initial position of particles added to domain
-*`nSolidsInDomain` upper limit of particle which can be active within domain, when not entered the default value is 1000
+* `surfaceThreshold` threshold for particle projection and interpolation schemes, 
+* `stepDEM` integration step for DEM solver working splitting global CFD integration step the inverse value is amount of DEM steps per one CFD iteration
+* `geometricD` active considered active directions(1) for active (-1) for inactive
+* `recordSimulation` boolean option to separately record the position of particles at a given time 
+* `recordFirstTimeStep` boolean option to record initial position of particles added to domain
+* `nSolidsInDomain` upper limit of particle which can be active within domain, when not entered the default value is 1000
 
 
 next is the control of the outputs, while the solver runs are outupts may be required for debugging purpose otherwise they tend to slow down simulation time or even overload memory and lead to the crash of simulation. For these purposes solver enables `outputSetup` dict where following outputs may be enabled 
-*`basic` simulation time info and body velocities and location per CFD step
-*`iB` detailed info regarding particle properties per DEM step
-*`DEM` detailed info regarding particle contact treatment
-*`addModel` detailed info regarding particle addition into the computational domain
-*`parallelDEM` detailed info regarding particle contact treatment from all subdomains for parallel computations
+* `basic` simulation time info and body velocities and location per CFD step
+* `iB` detailed info regarding particle properties per DEM step
+* `DEM` detailed info regarding particle contact treatment
+* `addModel` detailed info regarding particle addition into the computational domain
+* `parallelDEM` detailed info regarding particle contact treatment from all subdomains for parallel computations
 
 next is the `DEM` dictionary to set material and properties. The `materials` is the sub-dictionary where multiple materials might be defined using `Y` - Young Modulus (material stiffness), `nu` - Poisson ratio, `mu` - static friction coefficient, `adhN`- normal adhesion coefficient, `eps` - coefficient of restitution (dissipation).
 Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. `collisionPatches` is 
