@@ -23,7 +23,7 @@ To configure the DEM solver you must open the HFDIBDEMDict found at path
 
 Right below the openFOAM head of the file is located `bodyNames()` list option. Here, you define particle names that you wish to include in your simulation; if the particle is based on STL surface mesh, please insert the file with the matching in name into the directory. In our case, we are working with a particle named "icoSphere". Therefore, we will modify the list as `bodyNames("icoSphere")`, which is linked to the file located here:
 
-"tutorialDirectory"/constant/triSurface/icoSpehre.stl
+"tutorialDirectory"/constant/triSurface/icoSphere.stl
 
 next we enter global solver configurations, 
 * `interpolationSchemes` setting for immersed boundary method 
@@ -42,14 +42,67 @@ next is the control of the outputs, while the solver runs are outupts may be req
 * `addModel` detailed info regarding particle addition into the computational domain
 * `parallelDEM` detailed info regarding particle contact treatment from all subdomains for parallel computations
 
-next is the `DEM` dictionary to set material and properties. The `materials` is the sub-dictionary where multiple materials might be defined using `Y` - Young Modulus (material stiffness), `nu` - Poisson ratio, `mu` - static friction coefficient, `adhN`- normal adhesion coefficient, `eps` - coefficient of restitution (dissipation).
+next is the `DEM` dictionary to set material and properties. The `materials` is the sub-dictionary where multiple materials might be defined using 
+* `Y` - Young Modulus (material stiffness), 
+* `nu` - Poisson ratio,
+* `mu` - static friction coefficient,
+* `adhN`- normal adhesion coefficient,
+* `eps` - coefficient of restitution (dissipation).
 Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. `collisionPatches` is 
-sub-dictionary for a definition of collision boundaries which may or may not correspond with system boundaries each `wall` is defined as a dictionary consisting of `material` enter the above defined material, `nVec` normal vector of the boundary which points out from the domain and `planePoint` arbitrary point located at the desired patch. Which concludes present DEM options. 
+sub-dictionary for a definition of collision boundaries which may or may not correspond with system boundaries each `wall` is defined as a dictionary consisting of 
+* `material` enter the above defined material,
+* `nVec` normal vector of the boundary which points out from the domain and 
+* `planePoint` arbitrary point located at the desired patch. Which concludes present DEM options. 
 
 The `virtualMesh` dictionary is a setting of the contact treatment algorithm for STL mesh-based solids. It is described by `level` - a decomposition level similar to snappyHexMesh settings declaring how much the contact area will be refined—and by `charCellSize`—the size of the characteristic computational cell for initial refinement of the contact area.
 
-These settings conclude that the general setting of the HFDIBDEMDict does not directly concern particle properties. To prescribe particle properties the dictionary must be defined with the given name of the particle, in our case, `icoSphere{}` Within this dictionary, you must define particle motion for freely moving enter `fullyCoupledBody;` if you wish to determine initial velocity you may enter `fullyCoupledBody{velocit (0 1 0);}`. To prescribe particle material, define `material *name*` and state the name of the defined material also define particle density as `rho         rho [1 -3 0 0 0 0 0] *value*;`. To prescribe boundary condition for fluid interaction, define dictionary `U{BC  noSlip;}`, which is the only value presently implemented. For body geometry, `bodyGeom`, which is in this case `convex`
+These settings conclude that the general setting of the HFDIBDEMDict does not directly concern particle properties. To prescribe particle properties, the dictionary must be defined with the given name of the particle, in our case, `icoSphere{}` Within this dictionary, you must define particle motion for freely moving enter 
+* `fullyCoupledBody;` if you wish to determine initial velocity you may enter `fullyCoupledBody{velocit (0 1 0);}`. 
+* To prescribe particle material, define `material *name*` and state the name of the defined material also define particle density as `rho         rho [1 -3 0 0 0 0 0] *value*;`. 
+* To prescribe boundary condition for fluid interaction, define dictionary `U{BC  noSlip;}`, which is the only value presently implemented. 
+* For body geometry, `bodyGeom`, which is in this case `convex`
+* to enable particle rotation, define `updateTorque` and set it `true`
+* for particle to start synchronised with fluid velocity and rotation, set `startSynced true` in this case we assume no initial velocity for particle
+* to freeze the simulated particle at a place after prolonged contact with a static object, other particle, or boundary use `timesToSetStatic` and enter the number of time steps after which the particle will be stoped at place in this case this counter is set for 80.
 
+For the given tutorial we wish to add size distribution of the given particle. Therefore, we shall define `bodyAddition` sub-dictionary and set it to `addModel distribution`. This is configured as 
+```
+bodyAddition
+{
+	addModel distribution;
+    distributionCoeffs
+    {
+        stlBaseSize     0.005;          //stating referential size of the STL file
+        addMode         fieldBased;      //selecting mode to condition particle addition
+        fieldBasedCoeffs
+        {
+            fieldName   lambda;                                      //name of the indicator field
+            fieldValue	0.05;                                        //minimal field value before addition
+        }
+
+        addDomain      boundBox;       //choosing to create new particles within the bounding box
+        boundBoxCoeffs
+        {
+            minBound (0 -0.001 -0.03);
+            maxBound (0.04 0.001 0.03);
+        }
+
+        scalingMode    noScaling;      //aded particles wont be additionally rescaled
+        noScalingCoeffs{};
+        rotationMode   noRotation;   /added particles wont be additionally rotated
+        noRotationCoeffs{};
+    }
+}
+```
+This addModel in particular requires additional data in file
+
+ "tutorialDirectory"/constant/distributionDict
+
+in which particle size distribution is defined in two dictionaries `distribution` and `particleSize` for the former state percentage of given particle size you wish to include, this is defined in former as scale factor to STL size stated as `convertToMeters`. Further more arbitry rotates particles as well. 
+
+each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;` the first is for adaptive mesh refinement which can be enabled in dynamicMeshDict, the second is old option which will be removed in next major update. 
+
+With this the configuration of the DEM solver should be concluded and you may proceed to running the simulation. Or you may inspect other settings. However these are common for all OpenFOAM pimpleFOAM simulations. 
 
 
 # Running the case
