@@ -213,7 +213,40 @@ From the point of geometry, the `bodysphere` particle is a sphere, which leads t
 
 Also, there is an option to freeze the simulated particle at a place after a prolonged period of it not moving. This is done via `timesToSetStatic 80`, which means that the `fullyCoupledBody` will be converted to `static` after 80 DEM steps of inactivity.
 
-In this tutorial, considered particles are scattered at the beginning of the simulation. The corresponding add model is `addModel onceScatter` with following settings 
+In this tutorial, considered particles are scattered at the beginning of the simulation. The corresponding add model is `addModel onceScatter` with the following settings 
+```
+addModel onceScatter;
+onceScatterCoeffs
+{
+	addMode fieldBased;                              //selecting mode to condition particle addition
+	fieldBasedCoeffs
+	{
+		fieldName lambda                         //name of the indicator field
+		fieldValue 0.1;                          //target integral of the field over the addDomain
+	}
+	addDomain boundBox;                              //choosing to create new particles within the bounding box
+	boundBoxCoeffs
+	{
+		minBound (-0.015 -0.04 -0.015);          //(-15 -40 -15) mm
+		maxBound (0.015 0.05 0.015);             //(15   50  15) mm
+	}
+	
+	scalingMode    noScaling;                        //added particles will not be additionally rescaled
+	noScalingCoeffs{}
+	
+	rotationMode   randomRotation;                   //added particles will not be additionally rescaled
+	randomRotationCoeffs{}
+}
+```
+the case setting is then concluded by defining the gravity in 
+
+`"tutorialDirectory"/constant/g`
+
+with `value           (9.81 0  0 );`
+
+Case settings not explicitly mentioned above are similar for all the OpenFOAM cases based on the pimpleFOAM solver. However, for this solver does not have much effect.
+
+# Running the case
 The case is run using `./Allrun &` or `bash Allrun &` script:
 ```
 `#!/bin/sh
@@ -233,3 +266,10 @@ paraFOAM -touch # to create .OpenFOAM file for visualisation in paraview
 ```
 after the simulation ends, you may proceed to visualization and optional post-processing.
 # Results visualization
+Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the required level of detail. 
+
+First is the minimalistic approach based only on Paraview and standard OpenFOAM-like postprocessing. Paraview with OpenFOAM plugin is started by running the command 
+
+`paraFOAM`
+
+from the case directory, which results in opening of a Paraview with a loaded file, in this case: "pouringSpheres.OpenFOAM." To set a suitable display, check the boxes marked within the red borders in the figure below and then click Apply.
