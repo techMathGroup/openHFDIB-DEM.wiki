@@ -4,6 +4,13 @@ This tutorial represents a situation where a number of non-spherical particles o
 Note that in order for the tutorial to be fast to evaluate even on personal computers, it is constructed as two-dimensional. However, the DEM part of the code is suitable only for three-dimensional simulations and the particles properties were adjusted in such a way that the tutorial gives plausible results.
 
 # Geometry and boundary conditions
+The test case is built with dimensions (120mm,0.1mm,6mm) defined as a single block, as the figure below depicts. The front and back in Y directions are prescribed as `type empty`, and the active boundaries prescribed as `type wall` are highlighted in green. These boundaries are prescribed with `zeroGradient` boundary condition for pressure and `noSlip` for fluid velocity. Remaining `type patch` boundary, highlighted in blue, is prescribed with `fixedValue` set to `uniform 0` boundary condition for pressure and `zeroGradient` for fluid velocity. For detail see files
+"tutorialDirectory"/system/blockMeshDict
+for details regarding mesh construction and 
+"tutorialDirectory"/0.org/U
+"tutorialDirectory"/0.org/p
+for details regarding boundary and initial condition settings
+![Incompresible_BlockFigure](https://github.com/user-attachments/assets/9b89086c-670b-4c09-8454-17e0af444320)
 
 # DEM material properties
 
