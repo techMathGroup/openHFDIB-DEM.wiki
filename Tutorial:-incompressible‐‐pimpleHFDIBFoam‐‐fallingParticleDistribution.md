@@ -55,7 +55,9 @@ sub-dictionary for a definition of collision boundaries which may or may not cor
 * `nVec` normal vector of the boundary which points out from the domain and 
 * `planePoint` arbitrary point located at the desired patch. Which concludes present DEM options. 
 
-The `virtualMesh` dictionary is a setting of the contact treatment algorithm for STL mesh-based solids. It is described by `level` - a decomposition level similar to snappyHexMesh settings declaring how much the contact area will be refined—and by `charCellSize`—the size of the characteristic computational cell for initial refinement of the contact area.
+The `virtualMesh` dictionary is a setting of the contact treatment algorithm for STL mesh-based solids. It is described by 
+* `level` - a decomposition level similar to snappyHexMesh settings declaring how much the contact area will be refined
+* `charCellSize`—the size of the characteristic computational cell for initial refinement of the contact area.
 
 These settings conclude that the general setting of the HFDIBDEMDict does not directly concern particle properties. To prescribe particle properties, the dictionary must be defined with the given name of the particle, in our case, `icoSphere{}` Within this dictionary, you must define particle motion for freely moving enter 
 * `fullyCoupledBody;` if you wish to determine initial velocity you may enter `fullyCoupledBody{velocit (0 1 0);}`. 
