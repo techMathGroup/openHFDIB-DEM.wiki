@@ -69,15 +69,15 @@ For the given tutorial we wish to add size distribution of the given particle. T
 ```
 bodyAddition
 {
-	addModel distribution;
+    addModel distribution;
     distributionCoeffs
     {
-        stlBaseSize     0.005;          //stating referential size of the STL file
-        addMode         fieldBased;      //selecting mode to condition particle addition
+        stlBaseSize     0.005;          //stating the referential size of the STL file
+        addMode         fieldBased;     //selecting mode to condition particle addition
         fieldBasedCoeffs
         {
-            fieldName   lambda;                                      //name of the indicator field
-            fieldValue	0.05;                                        //minimal field value before addition
+            fieldName   lambda;         //name of the indicator field
+            fieldValue	0.05;           //targeted volume fraction of the given field
         }
 
         addDomain      boundBox;       //choosing to create new particles within the bounding box
@@ -87,9 +87,9 @@ bodyAddition
             maxBound (0.04 0.001 0.03);
         }
 
-        scalingMode    noScaling;      //aded particles wont be additionally rescaled
+        scalingMode    noScaling;      //added particles won't be additionally rescaled
         noScalingCoeffs{};
-        rotationMode   noRotation;   /added particles wont be additionally rotated
+        rotationMode   noRotation;   /added particles won't be additionally rotated
         noRotationCoeffs{};
     }
 }
@@ -137,7 +137,9 @@ after the simulation ends, you may proceed to visualization and optional post-pr
 Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the level of detail you wish to achieve. 
 
 Let's start with the minimalistic approach using only the paraview, enter the following command in the terminal opened in the tutorial directory
+
 `paraFOAM`
+
 the paraview window should appear with a loaded file, in this case: "fallingParticleDistribution.OpenFOAM." To set an accurate display, check the boxes marked within red borders and then click Apply. See the figure below
 ![PWOutput#1 0](https://github.com/user-attachments/assets/bd206ae9-9346-4736-aa25-7a16660ce6bb)
 
@@ -147,7 +149,7 @@ The white rectangle should appear to adjust its position. Use options marked blu
 Alternatively, if you want to display both fields in one figure, you may apply the "threshold" filter to the lambda field with a value above 0.01, as depicted in the figure below and marked with green borders. Please ensure both objects are visible and the right field is selected.
 ![PWOutput#3 0](https://github.com/user-attachments/assets/06d156ca-de2c-4b38-ad3b-ae68ddeb7aff)
 
-* The more advanced approach requires preprocessing using python3 scripts, which are also prepared in the directory. First, remove the initial time step by entering 
+* The more advanced approach enables the display of full particle geometries, for which the simulation is evaluated. However, it requires preprocessing using python3 scripts, which are also prepared in the directory. First, remove the initial time step by entering 
 
 `rm -rf 0/`
 
@@ -159,9 +161,13 @@ please check that the script loaded time levels in the correct order and proceed
 
 `python3 merge_STL_outputFiles.py`
 
-If everything proceeded correctly, the time levels present should be renamed to integer values starting with 0, and the new directory `STLMerged/` should be present. Now to display results enter 
+If everything proceeded correctly, the time levels present should be renamed to integer values starting with 0, and the new directory `STLMerged/` should be present. Now, to display results, enter 
 
 `paraFOAM`
 
+Repeat the first two steps of the minimalistic approach as described above for the initial setting. When you have the basic domain displayed prepared, you may right-click the loaded .OpenFOAM object below and click open. Select the "STLMerged/" directory and then click on STL_Results..stl and hit "OK", as indicated in figure below with yellow border. The STL files will be loaded with STLSolidLabeling field you may change this for solid color by following rectangles highlighted with pink in the figure below.
+![PWOutput4 0](https://github.com/user-attachments/assets/cf68bbf1-419e-4929-ae8c-c06821013579)
 
+If you wish to improve your visualization further, highlight the area where the particles are added to the computational domain. This can be achieved by using the box filter: click `ctrl` and `space` and write "box." Select the filter and configure it according to `HFDIBDEMDict`. Follow the figure below for setting the box filter and possible display of the result.
 
+![PWOutput#5 0](https://github.com/user-attachments/assets/bd88a561-5902-4828-bf13-40fa3efda379)
