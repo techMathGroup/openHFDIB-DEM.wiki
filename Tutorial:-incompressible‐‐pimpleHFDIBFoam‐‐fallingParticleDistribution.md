@@ -158,7 +158,7 @@ Alternatively, if you want to display both fields in one figure, you may apply t
 
 next run 
 
-`python3 syncTimeLevels.py`
+`python3 sync_time_levels.py`
 
 please check that the script loaded time levels in the correct order and proceed. Next, merge all individual particle STL meshes into one for each time level by running
 
