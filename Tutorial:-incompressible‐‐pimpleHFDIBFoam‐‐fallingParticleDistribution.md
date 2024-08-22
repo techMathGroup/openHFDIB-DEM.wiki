@@ -4,95 +4,250 @@ This tutorial represents a situation where a number of non-spherical particles o
 Note that in order for the tutorial to be fast to evaluate even on personal computers, it is constructed as two-dimensional. However, the DEM part of the code is suitable only for three-dimensional simulations and the particles properties were adjusted in such a way that the tutorial gives plausible results.
 
 # Geometry and boundary conditions
-The test case is built with dimensions (120mm,0.1mm,6mm) defined as a single block, as the figure below depicts. The front and back in Y directions are prescribed as `type empty`, and the active boundaries prescribed as `type wall` are highlighted in green. These boundaries are prescribed with `zeroGradient` boundary condition for pressure and `noSlip` for fluid velocity. Remaining `type patch` boundary, highlighted in blue, is prescribed with `fixedValue` set to `uniform 0` boundary condition for pressure and `zeroGradient` for fluid velocity. For details see files
+![Incompresible_BlockFigure_2](https://github.com/user-attachments/assets/2d4502b1-1bdf-4d06-9969-d00c51e4058d)
+
+The test domain is a hexahedron of dimensions (120mm x 0.1mm x 60mm) which has the Y-direction `empty`, that is, not active for the solution. The geometry is generated directly using the `blockMesh` OpenFOAM application and is displayed in the figure above, including its dimensions and boundary. As stated above, the front and back in the Y-directions are defined as `type empty`, the active boundaries treated as `type wall` are highlighted in green and preascribed with `zeroGradient` boundary condition for pressure and `noSlip` for fluid velocity. At the remaining `type patch` boundary, we fix the value of pressure, i.e., `fixedValue` set to `uniform 0` is used, and prescribe a `zeroGradient` boundary condition for fluid velocity.
+
+Details on the test geometry, mesh, and types of boundaries, see
 
 `"tutorialDirectory"/system/blockMeshDict`
 
-for details regarding mesh construction and 
+For details regarding boundary and initial conditions for the solved-for variables, see the files in the directory
 
-`"tutorialDirectory"/0.org/U` and `"tutorialDirectory"/0.org/p`
+`"tutorialDirectory"/0.org/`
 
-for details regarding boundary and initial condition settings
-![Incompresible_BlockFigure_2](https://github.com/user-attachments/assets/2d4502b1-1bdf-4d06-9969-d00c51e4058d)
-please note that the dimensions depicted are in millimeters
-# DEM material properties
-To configure the DEM solver you must open the HFDIBDEMDict found at path
+
+# CFD-DEM related case settings
+The DEM solver is configured via the HFDIBDEMDict found at path
 
 `"tutorialDirectory"/constant/HFDIBDEMDict`
 
-Right below the openFOAM head of the file is located `bodyNames()` list option. Here, you define particle names that you wish to include in your simulation; if the particle is based on STL surface mesh, please insert the file with the matching in name into the directory. In our case, we are working with a particle named "icoSphere". Therefore, we will modify the list as `bodyNames("icoSphere")`, which is linked to the file located here:
+The file used in this tutorial is:
+
+```
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                |                                                 |
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \    /   O peration     | Version:  8                                     |
+|   \  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      HFDIBDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+bodyNames ( "icoSphere" );
+
+interpolationSchemes
+{
+    U      cellPointFace;
+    method line;
+}
+
+surfaceThreshold    1e-4;
+stepDEM             0.02;
+geometricD          (1 -1 1);
+recordSimulation    true;
+recordFirstTimeStep false;
+nSolidsInDomain      1000;
+
+outputSetup
+{
+    basic       true;
+    iB          false;
+    DEM         false;
+    addModel    true;
+    parallelDEM false;
+}
+
+DEM
+{
+    
+    materials
+    {
+        particle
+        {
+            Y       1e7;
+            nu      0.3;
+            mu      0.75;
+            adhN    0;
+            eps     0.25;
+        }
+
+        wall
+        {
+            Y       1e7;
+            nu      0.2;
+            mu      0.75;
+            adhN    0;
+            eps     0.25;
+        }
+    }
+    LcCoeff 4.0;
+
+    collisionPatches
+    {
+		wall0
+		{
+			material wall;
+			nVec (-1.0 0.0 0.0);
+			planePoint (0.0 0.00 0.0);
+		}
+		wall1
+		{
+			material wall;
+			nVec (1.0 0.0 0.0);
+			planePoint (0.12 0.0 0.0);
+		}
+		wall2
+		{
+			material wall;
+			nVec (0.0 0.0 1.0);
+			planePoint (0.00 0.0 0.03);
+		}
+
+		wall3
+		{
+			material wall;
+			nVec (0.0 0.0 -1.0);
+			planePoint (0.0 0.0 -0.03);
+		}
+    }
+}
+
+virtualMesh
+{
+    level 2;
+    charCellSize 0.0012;
+}
+
+icoSphere
+{
+    fullyCoupledBody;
+    updateTorque true;
+    startSynced false;
+    rho         rho [1 -3 0 0 0 0 0] 10000;
+    material particle;
+    U
+    {
+        BC  noSlip;
+    }
+    bodyGeom convex;
+    sdBasedLambda false;
+    interfaceSpan 1.0;
+    refineBuffers 1;
+    timesToSetStatic 80;
+    bodyAddition
+    {
+        addModel distribution;
+        distributionCoeffs
+        {
+            stlBaseSize     0.005;
+            addMode         fieldBased;
+            fieldBasedCoeffs
+            {
+                fieldName   lambda;
+                fieldValue	0.05;
+            }
+    
+            addDomain      boundBox;
+            boundBoxCoeffs
+            {
+                minBound (0 -0.001 -0.03);
+                maxBound (0.04 0.001 0.03);
+            }
+    
+            scalingMode    noScaling;
+            noScalingCoeffs{};
+            rotationMode   noRotation;
+            noRotationCoeffs{};
+        }
+    }
+}
+
+// ************************************************************************* //
+```
+
+Going from top of the file, in the list `bodyNames()` the particle names that shall be active in the simulation are defined; if the particle is based on STL surface mesh, an STL file with a matching name  has to be present in the directory `constant/triSurface/`. Here, we work with a particle named "icoSphere", which is linked to the file:
 
 `"tutorialDirectory"/constant/triSurface/icoSphere.stl`
 
-next we enter global solver configurations, 
-* `interpolationSchemes` setting for immersed boundary method 
+The global solver configurations are: 
+* `interpolationSchemes` setting for the immersed boundary method 
 * `surfaceThreshold` threshold for particle projection and interpolation schemes, 
-* `stepDEM` integration step for DEM solver working splitting global CFD integration step the inverse value is amount of DEM steps per one CFD iteration
-* `geometricD` active considered active directions(1) for active (-1) for inactive
+* `stepDEM` integration step for DEM solver defined as fraction of the global CFD integration step. Consequently, the inverse value is the amount of DEM steps per one CFD iteration
+* `geometricD` solution directions, active directions: 1; inactive: -1
 * `recordSimulation` boolean option to separately record the position of particles at a given time 
-* `recordFirstTimeStep` boolean option to record initial position of particles added to domain
-* `nSolidsInDomain` upper limit of particle which can be active within domain, when not entered the default value is 1000
+* `recordFirstTimeStep` boolean option to record initial position of particles added to the domain
+* `nSolidsInDomain` maximum number of particles that can be active within the domain, if not present, 1000 is used
 
 
-next is the control of the outputs, while the solver runs are outupts may be required for debugging purpose otherwise they tend to slow down simulation time or even overload memory and lead to the crash of simulation. For these purposes solver enables `outputSetup` dict where following outputs may be enabled 
-* `basic` simulation time info and body velocities and location per CFD step
+The control of the outputs set up through the `outputSetup` dictionary where the following outputs may be enabled 
+* `basic` simulation time, and body velocities and locations per CFD step
 * `iB` detailed info regarding particle properties per DEM step
 * `DEM` detailed info regarding particle contact treatment
 * `addModel` detailed info regarding particle addition into the computational domain
 * `parallelDEM` detailed info regarding particle contact treatment from all subdomains for parallel computations
 
-next is the `DEM` dictionary to set material and properties. The `materials` is the sub-dictionary where multiple materials might be defined using 
+The `DEM` dictionary is used to set materials of solid phase and collision patches. The `materials` dictionary is split into sub-dictionaries where multiple materials might be defined using 
 * `Y` - Young Modulus (material stiffness), 
 * `nu` - Poisson ratio,
 * `mu` - static friction coefficient,
 * `adhN`- normal adhesion coefficient,
 * `eps` - coefficient of restitution (dissipation).
 Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. 
+`collisionPatches` dictionary is split into sub-dictionaries while each sub-dictionary contacns a definition of a collision boundary for DEM which may or may not correspond to a system boundary. In this specific case, each `wall` is defined as a dictionary consisting of 
+* `material` enter the name of a material defined in `materials` dictionary,
+* `nVec` outer normal vector to the boundary, and 
+* `planePoint` arbitrary point located in the collision boundary. 
 
-`collisionPatches` is 
-sub-dictionary for a definition of collision boundaries which may or may not correspond with system boundaries each `wall` is defined as a dictionary consisting of 
-* `material` enter the above defined material,
-* `nVec` normal vector of the boundary which points out from the domain and 
-* `planePoint` arbitrary point located at the desired patch. Which concludes present DEM options. 
+The `virtualMesh` dictionary is a setting of the contact treatment algorithm for the STL mesh-based solids. It is described by `level` - a decomposition level, similar to the corresponding snappyHexMesh setting, declaring how much the contact area will be refined; and by `charCellSize`, that is, the size of the characteristic computational cell for initial refinement of the contact area.
 
-The `virtualMesh` dictionary is a setting of the contact treatment algorithm for STL mesh-based solids. It is described by 
-* `level` - a decomposition level similar to snappyHexMesh settings declaring how much the contact area will be refined
-* `charCellSize`—the size of the characteristic computational cell for initial refinement of the contact area.
+Finally, each particle listed in `bodyNames()` has to have its properties defined. This is done via a dictionary named according to the entry in `bodyNames()`, in this case, `icoSphere{}`. Within the dictionary, it is necessary to define: mode of particle motion, particle material and density, boundary condition to enforce on the fluid-solid interface, type of particle geometry, mode of particle addition into the domain, and additional settings for the solver numerics. Note that the combination of the particle listed `bodyNames()` and the corresponding dictionary acts as a template for generation and treatment of arbitrary number of particles based on the selected mode of addition.
 
-These settings conclude that the general setting of the HFDIBDEMDict does not directly concern particle properties. To prescribe particle properties, the dictionary must be defined with the given name of the particle, in our case, `icoSphere{}` Within this dictionary, you must define particle motion for freely moving enter 
+In this tutorial, the particles motion is fully coupled with the fluid, and the particles have the density of 10000 kg/m3 and are of the `particle` material as defined in `DEM.materials`. The corresponding entries in the `icoSphere` template dictionary are:
 * `fullyCoupledBody;` if you wish to determine initial velocity you may enter `fullyCoupledBody{velocit (0 1 0);}`. 
-* To prescribe particle material, define `material *name*` and state the name of the defined material also define particle density as `rho         rho [1 -3 0 0 0 0 0] *value*;`. 
-* To prescribe boundary condition for fluid interaction, define dictionary `U{BC  noSlip;}`, which is the only value presently implemented. 
-* For body geometry, `bodyGeom`, which is in this case `convex`
 * to enable particle rotation, define `updateTorque` and set it `true`
-* for particle to start synchronised with fluid velocity and rotation, set `startSynced true` in this case we assume no initial velocity for particle
-* to freeze the simulated particle at a place after prolonged contact with a static object, other particle, or boundary use `timesToSetStatic` and enter the number of time steps after which the particle will be stoped at place in this case this counter is set for 80.
+* for particle to start synchronised with fluid velocity and rotation, set `startSynced true` in this case we assume zero initial velocity for particle
+* `material particle`
+* `rho         rho [1 -3 0 0 0 0 0] *value*;`, where `rho` is the standard OpenFOAM `dimensionedScalar` variable.
 
-For the given tutorial we wish to add size distribution of the given particle. Therefore, we shall define `bodyAddition` sub-dictionary and set it to `addModel distribution`. This is configured as 
+
+The boundary condition at the fluid-solid interface is `U{BC  noSlip;}`, which is the only value presently implemented.
+
+From the point of geometry, the `icoSphere` particle is convex, which leads to the `bodyGeom convex;` entry. Also, there is an option to freeze the simulated particle at a place after a prolonged period of it not moving. This is done via `timesToSetStatic 80`, which means that the `fullyCoupledBody` will be converted to `static` after 80 CFD time steps of inactivity.
+
+
+In this tutorial, a size distribution of particles of shape defined by `/constant/triSurface/icoSphere.stl` is generated at the begining of the simulation. The corresponding add model is `addModel distribution` and its settings are 
 ```
 bodyAddition
 {
-    addModel distribution;
+	addModel distribution;
     distributionCoeffs
     {
-        stlBaseSize     0.005;          //stating the referential size of the STL file
+        stlBaseSize     0.005;          //stating referential size of the STL file
         addMode         fieldBased;     //selecting mode to condition particle addition
         fieldBasedCoeffs
         {
             fieldName   lambda;         //name of the indicator field
-            fieldValue	0.05;           //targeted volume fraction of the given field
+            fieldValue	0.05;           //target integral of the field over the addDomain
         }
 
-        addDomain      boundBox;       //choosing to create new particles within the bounding box
+        addDomain      boundBox;        //choosing to create new particles within the bounding box
         boundBoxCoeffs
         {
-            minBound (0 -0.001 -0.03);
-            maxBound (0.04 0.001 0.03);
+            minBound (0 -0.001 -0.03);  //( 0 -1 -30) mm
+            maxBound (0.04 0.001 0.03); //(40  1  30) mm
         }
 
-        scalingMode    noScaling;      //added particles won't be additionally rescaled
+        scalingMode    noScaling;      //aded particles will not be additionally rescaled
         noScalingCoeffs{};
-        rotationMode   noRotation;   /added particles won't be additionally rotated
+        rotationMode   noRotation;     //added particles will not be additionally rotated
         noRotationCoeffs{};
     }
 }
@@ -100,21 +255,62 @@ bodyAddition
 This addModel in particular requires additional data in file
 
  `"tutorialDirectory"/constant/distributionDict`
+ 
+which contains:
+```
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                |
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \    /   O peration     | Version:  8                                     |
+|   \  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      distributionDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * // 
+convertToMeters 0.005;  //conversion of particleSize to meters
 
-in which particle size distribution is defined in two dictionaries `distribution` and `particleSize` for the former state percentage of given particle size you wish to include, this is defined in former as scale factor to STL size stated as `convertToMeters`. Further more arbitry rotates particles as well. 
+distribution 7          //7 fractions, percentage representation
+(
+    0
+    10
+    60
+    15
+    10
+    5
+    0
+);
 
-each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;` the first is for adaptive mesh refinement which can be enabled in dynamicMeshDict, the second is old option which will be removed in next major update. 
+particleSize 7           //7 fractions, fraction sizes
+(
+    0.4
+    0.8
+    1.2
+    1.6
+    2
+    3
+    4
+);
+```
 
-The case setting is then concluded with prescription of gravity in 
+Each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;` the first is for adaptive mesh refinement which can be enabled in dynamicMeshDict, the second is an old option to be removed in next major update. 
+
+The case setting is then concluded by defining the gravity in 
 
 
 `"tutorialDirectory"/constant/g`
 
-with `value           (9.81 0  0 );` as this tutorial is for CFD-DEM simulation we must include gravity for fluid flow as well with the use of the fvOptions see 
+with `value           (9.81 0  0 );` Also, as this tutorial is for CFD-DEM simulation the gravity for fluid flow has to be defined using fvOptions, see 
 
 `"tutorialDirectory"/system/fvOptions`
 
-With this, the solver's configuration should be concluded, and you may proceed to run the simulation. You may also inspect other settings. However, these are common for all OpenFOAM pimpleFOAM-based cases. 
+Case settings not explicitly mentioned above are common for all the OpenFOAM cases based on the pimpleFOAM solver.
 
 # Running the case
 The case is run using `./Allrun &` or `bash Allrun &` script:
