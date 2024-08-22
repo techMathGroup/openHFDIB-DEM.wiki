@@ -10,11 +10,7 @@ The test case is built with dimensions (120mm,0.1mm,6mm) defined as a single blo
 
 for details regarding mesh construction and 
 
-`"tutorialDirectory"/0.org/U`
-
-and
-
-`"tutorialDirectory"/0.org/p`
+`"tutorialDirectory"/0.org/U` and `"tutorialDirectory"/0.org/p`
 
 for details regarding boundary and initial condition settings
 ![Incompresible_BlockFigure_2](https://github.com/user-attachments/assets/2d4502b1-1bdf-4d06-9969-d00c51e4058d)
