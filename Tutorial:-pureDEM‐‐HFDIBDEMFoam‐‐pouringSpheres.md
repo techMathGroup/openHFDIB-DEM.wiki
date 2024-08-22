@@ -163,14 +163,15 @@ sphere
 // ************************************************************************* //
 ```
 
-Going from top of the file, in the list `bodyNames()` the particle names that shall be active in the simulation are defined; if the particle is based on STL surface mesh, an STL file with a matching name  has to be present in the directory `constant/triSurface/`. Here, we work with a particle named "icoSphere", which is linked to the file:
+Going from top of the file, in the list `bodyNames()` the particle names that shall be active in the simulation are defined; if the particle is based on STL surface mesh, an STL file with a matching name has to be present in the directory `constant/triSurface/`. Here, we work with a particle named "bodysphere", which should be linked to the file:
 
-`"tutorialDirectory"/constant/triSurface/icoSphere.stl`
+`"tutorialDirectory"/constant/triSurface/bodysphere.stl`
 
+However, if you wish to define a particle as a sphere, you don't need to use any file.
 The global solver configurations are: 
 * `interpolationSchemes` setting for the immersed boundary method 
 * `surfaceThreshold` threshold for particle projection and interpolation schemes, 
-* `stepDEM` integration step for DEM solver defined as fraction of the global CFD integration step. Consequently, the inverse value is the amount of DEM steps per one CFD iteration
+* `stepDEM` integration step for DEM solver defined as fraction of the global integration step defined in `"tutorialDirectory"/system/controlDict`. Consequently, the inverse value is the amount of DEM steps per one CFD iteration
 * `geometricD` solution directions, active directions: 1; inactive: -1
 * `recordSimulation` boolean option to separately record the position of particles at a given time 
 * `recordFirstTimeStep` boolean option to record initial position of particles added to the domain
@@ -196,25 +197,23 @@ Next the curvature coefficient `LcCoeff` represents the local curvature of the c
 * `nVec` outer normal vector to the boundary, and 
 * `planePoint` arbitrary point located in the collision boundary. 
 
-The `virtualMesh` dictionary is a setting of the contact treatment algorithm for the STL mesh-based solids. It is described by `level` - a decomposition level, similar to the corresponding snappyHexMesh setting, declaring how much the contact area will be refined; and by `charCellSize`, that is, the size of the characteristic computational cell for initial refinement of the contact area.
 
-Finally, each particle listed in `bodyNames()` has to have its properties defined. This is done via a dictionary named according to the entry in `bodyNames()`, in this case, `icoSphere{}`. Within the dictionary, it is necessary to define: mode of particle motion, particle material and density, boundary condition to enforce on the fluid-solid interface, type of particle geometry, mode of particle addition into the domain, and additional settings for the solver numerics. Note that the combination of the particle listed `bodyNames()` and the corresponding dictionary acts as a template for generation and treatment of arbitrary number of particles based on the selected mode of addition.
+Finally, each particle listed in `bodyNames()` has to have its properties defined. This is done via a dictionary named according to the entry in `bodyNames()`, in this case, `bodysphere{}`. Within the dictionary, it is necessary to define: mode of particle motion, particle material and density, type of particle geometry, mode of particle addition into the domain, and additional settings for the solver numerics. Note that the combination of the particle listed `bodyNames()` and the corresponding dictionary acts as a template for generation and treatment of arbitrary number of particles based on the selected mode of addition.
 
-In this tutorial, the particles motion is fully coupled with the fluid, and the particles have the density of 10000 kg/m3 and are of the `particle` material as defined in `DEM.materials`. The corresponding entries in the `icoSphere` template dictionary are:
+In this tutorial, the particles motion is fully coupled with the fluid, and the particles have the density of 4000 kg/m3 and are of the `particle` material as defined in `DEM.materials`. The corresponding entries in the `bodysphere` template dictionary are:
 * `fullyCoupledBody;` if you wish to determine initial velocity you may enter `fullyCoupledBody{velocit (0 1 0);}`. 
 * to enable particle rotation, define `updateTorque` and set it `true`
 * for particle to start synchronised with fluid velocity and rotation, set `startSynced true` in this case we assume zero initial velocity for particle
 * `material particle`
 * `rho         rho [1 -3 0 0 0 0 0] *value*;`, where `rho` is the standard OpenFOAM `dimensionedScalar` variable.
 
+From the point of geometry, the `bodysphere` particle is a sphere, which leads to the `bodyGeom sphere;` entry this requires an additional dictionary `sphere{}` consisting of 
+* `radius ` defining sphere's radius
+* `startPosition` start position of the sphere
 
-The boundary condition at the fluid-solid interface is `U{BC  noSlip;}`, which is the only value presently implemented.
+Also, there is an option to freeze the simulated particle at a place after a prolonged period of it not moving. This is done via `timesToSetStatic 80`, which means that the `fullyCoupledBody` will be converted to `static` after 80 DEM steps of inactivity.
 
-From the point of geometry, the `icoSphere` particle is convex, which leads to the `bodyGeom convex;` entry. Also, there is an option to freeze the simulated particle at a place after a prolonged period of it not moving. This is done via `timesToSetStatic 80`, which means that the `fullyCoupledBody` will be converted to `static` after 80 CFD time steps of inactivity.
-
-
-In this tutorial, a size distribution of particles of shape defined by `/constant/triSurface/icoSphere.stl` is generated at the begining of the simulation. The corresponding add model is `addModel distribution` and its settings are 
-# Running the case
+In this tutorial, considered particles are scattered at the beginning of the simulation. The corresponding add model is `addModel onceScatter` with following settings 
 The case is run using `./Allrun &` or `bash Allrun &` script:
 ```
 `#!/bin/sh
