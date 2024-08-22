@@ -48,6 +48,7 @@ next is the `DEM` dictionary to set material and properties. The `materials` is 
 * `adhN`- normal adhesion coefficient,
 * `eps` - coefficient of restitution (dissipation).
 Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. 
+
 `collisionPatches` is 
 sub-dictionary for a definition of collision boundaries which may or may not correspond with system boundaries each `wall` is defined as a dictionary consisting of 
 * `material` enter the above defined material,
