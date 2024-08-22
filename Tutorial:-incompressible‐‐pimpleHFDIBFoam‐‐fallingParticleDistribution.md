@@ -10,7 +10,7 @@ for details regarding mesh construction and
 "tutorialDirectory"/0.org/U
 "tutorialDirectory"/0.org/p
 for details regarding boundary and initial condition settings
-![Incompresible_BlockFigure](https://github.com/user-attachments/assets/9b89086c-670b-4c09-8454-17e0af444320)
+![Incompresible_BlockFigure_2](https://github.com/user-attachments/assets/2d4502b1-1bdf-4d06-9969-d00c51e4058d)
 
 # DEM material properties
 
