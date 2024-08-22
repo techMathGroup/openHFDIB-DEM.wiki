@@ -138,7 +138,6 @@ icoSphere
         BC  noSlip;
     }
     bodyGeom convex;
-    sdBasedLambda false;
     interfaceSpan 1.0;
     timesToSetStatic 80;
     bodyAddition
@@ -297,8 +296,6 @@ particleSize 7           //7 fractions, fraction sizes
     4
 );
 ```
-
-Each particle dict should also include `sdBasedLambda false, ' which is an old option that will be removed in the next major update. 
 
 The case setting is then concluded by defining the gravity in 
 
