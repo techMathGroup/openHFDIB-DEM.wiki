@@ -6,12 +6,12 @@ Note that in order for the tutorial to be fast to evaluate even on personal comp
 # Geometry and boundary conditions
 The test case is built with dimensions (120mm,0.1mm,6mm) defined as a single block, as the figure below depicts. The front and back in Y directions are prescribed as `type empty`, and the active boundaries prescribed as `type wall` are highlighted in green. These boundaries are prescribed with `zeroGradient` boundary condition for pressure and `noSlip` for fluid velocity. Remaining `type patch` boundary, highlighted in blue, is prescribed with `fixedValue` set to `uniform 0` boundary condition for pressure and `zeroGradient` for fluid velocity. For details see files
 
-"tutorialDirectory"/system/blockMeshDict
+`"tutorialDirectory"/system/blockMeshDict`
 
 for details regarding mesh construction and 
 
-"tutorialDirectory"/0.org/U
-"tutorialDirectory"/0.org/p
+`"tutorialDirectory"/0.org/U`
+`"tutorialDirectory"/0.org/p`
 
 for details regarding boundary and initial condition settings
 ![Incompresible_BlockFigure_2](https://github.com/user-attachments/assets/2d4502b1-1bdf-4d06-9969-d00c51e4058d)
@@ -19,11 +19,11 @@ please note that the dimensions depicted are in millimeters
 # DEM material properties
 To configure the DEM solver you must open the HFDIBDEMDict found at path
 
-"tutorialDirectory"/constant/HFDIBDEMDict
+`"tutorialDirectory"/constant/HFDIBDEMDict`
 
 Right below the openFOAM head of the file is located `bodyNames()` list option. Here, you define particle names that you wish to include in your simulation; if the particle is based on STL surface mesh, please insert the file with the matching in name into the directory. In our case, we are working with a particle named "icoSphere". Therefore, we will modify the list as `bodyNames("icoSphere")`, which is linked to the file located here:
 
-"tutorialDirectory"/constant/triSurface/icoSphere.stl
+`"tutorialDirectory"/constant/triSurface/icoSphere.stl`
 
 next we enter global solver configurations, 
 * `interpolationSchemes` setting for immersed boundary method 
@@ -48,7 +48,8 @@ next is the `DEM` dictionary to set material and properties. The `materials` is 
 * `mu` - static friction coefficient,
 * `adhN`- normal adhesion coefficient,
 * `eps` - coefficient of restitution (dissipation).
-Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. `collisionPatches` is 
+Next the curvature coefficient `LcCoeff` represents the local curvature of the considered solids. 
+`collisionPatches` is 
 sub-dictionary for a definition of collision boundaries which may or may not correspond with system boundaries each `wall` is defined as a dictionary consisting of 
 * `material` enter the above defined material,
 * `nVec` normal vector of the boundary which points out from the domain and 
@@ -96,7 +97,7 @@ bodyAddition
 ```
 This addModel in particular requires additional data in file
 
- "tutorialDirectory"/constant/distributionDict
+ `"tutorialDirectory"/constant/distributionDict`
 
 in which particle size distribution is defined in two dictionaries `distribution` and `particleSize` for the former state percentage of given particle size you wish to include, this is defined in former as scale factor to STL size stated as `convertToMeters`. Further more arbitry rotates particles as well. 
 
@@ -105,16 +106,16 @@ each particle dict should also include `refineBuffers 1;`,`sdBasedLambda false;`
 The case setting is then concluded with prescription of gravity in 
 
 
- "tutorialDirectory"/constant/g
+`"tutorialDirectory"/constant/g`
 
 with `value           (9.81 0  0 );` as this tutorial is for CFD-DEM simulation we must include gravity for fluid flow as well with the use of the fvOptions see 
 
- "tutorialDirectory"/system/fvOptions
+`"tutorialDirectory"/system/fvOptions`
 
 With this, the solver's configuration should be concluded, and you may proceed to run the simulation. You may also inspect other settings. However, these are common for all OpenFOAM pimpleFOAM-based cases. 
 
 # Running the case
-The case is run using `./Allrun` or `bash Allrun` script:
+The case is run using `./Allrun &` or `bash Allrun &` script:
 ```
 `#!/bin/sh
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
@@ -132,4 +133,8 @@ runApplication $application  # run the simulation itself
 
 paraFOAM -touch # to create .OpenFOAM file for visualisation in paraview
 ```
+after the simulation ends, you may proceed to visualization and optional post-processing.
 # Results visualization
+Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the level of detail you wish to achieve. Let's stared with the minimalistic approach using only the paraview, Let enter following command in terminal opened in tutorial directory
+`paraFOAM`
+
