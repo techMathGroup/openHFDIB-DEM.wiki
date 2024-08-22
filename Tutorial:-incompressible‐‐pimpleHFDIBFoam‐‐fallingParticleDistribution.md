@@ -174,3 +174,5 @@ Repeat the first two steps of the minimalistic approach as described above for t
 If you wish to improve your visualization further, highlight the area where the particles are added to the computational domain. This can be achieved by using the box filter: click `ctrl` and `space` and write "box." Select the filter and configure it according to `HFDIBDEMDict`. Follow the figure below for setting the box filter and possible display of the result.
 
 ![PWOutput#5 0](https://github.com/user-attachments/assets/bd88a561-5902-4828-bf13-40fa3efda379)
+
+This concludes this tutorial; if you have any questions, feel free to contact us by e-mail. 
