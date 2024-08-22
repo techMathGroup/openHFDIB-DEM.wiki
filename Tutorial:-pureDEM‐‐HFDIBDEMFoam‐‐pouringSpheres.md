@@ -1,7 +1,7 @@
 # Case description
 This tutorial represents a situation where a mono dispersion of 100 spherical particles is poured into a rectangular domain. The goal is to introduce the HFDIBDEMFoam solver and the use of spherical geometry with our solver.
 # Geometry and boundary conditions
-The test case is built with dimensions (3cm x 10cm x 3cm) defined as a single block, as the figure below depicts. The active boundaries prescribed as type `wall` are highlighted in green in the figure below. For geometry settings, see 
+The test case is built with dimensions (3cm x 10cm x 3cm) defined as a single block, as the figure below depicts. The active boundaries prescribed with type `wall` are highlighted in green, and the inactive boundaries prescribed with type `patch` are highlighted with blue. For geometry settings, see 
 
 `"tutorialDirectory"/system/blockMeshDict`
 
