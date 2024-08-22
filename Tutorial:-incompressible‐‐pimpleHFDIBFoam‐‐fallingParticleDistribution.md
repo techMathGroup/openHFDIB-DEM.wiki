@@ -227,7 +227,7 @@ In this tutorial, a size distribution of particles of shape defined by `/constan
 ```
 bodyAddition
 {
-	addModel distribution;
+    addModel distribution;
     distributionCoeffs
     {
         stlBaseSize     0.005;          //stating referential size of the STL file
