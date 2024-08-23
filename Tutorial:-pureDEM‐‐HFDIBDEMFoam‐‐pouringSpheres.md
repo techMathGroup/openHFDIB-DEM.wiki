@@ -242,7 +242,7 @@ the case setting is then concluded by defining the gravity in
 
 `"tutorialDirectory"/constant/g`
 
-with `value           (9.81 0  0 );`
+with `value           (0 -9.81 0 );`
 
 Case settings not explicitly mentioned above are similar for all the OpenFOAM cases based on the pimpleFOAM solver. However, for this solver does not have much effect.
 
