@@ -34,7 +34,7 @@ FoamFile
     object      HFDIBDEMDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-bodyNames ("sphere");
+bodyNames ("bodysphere");
 
 interpolationSchemes
 {
@@ -118,7 +118,7 @@ DEM
     }
 }
 
-sphere
+bodysphere
 {
 	fullyCoupledBody;
 	rho      rho [1 -3 0 0 0 0 0] 4000;
