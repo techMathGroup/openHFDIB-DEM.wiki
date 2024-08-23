@@ -41,19 +41,19 @@ interpolationSchemes
   U cell;
 }
 surfaceThreshold    1e-4;
-stepDEM     		0.01;
-geometricD 		    (1 1 1);
-recordSimulation 	true;
+stepDEM     	    0.01;
+geometricD          (1 1 1);
+recordSimulation    true;
 recordFirstTimeStep false;
-nSolidsInDomain 	100; 
+nSolidsInDomain     100; 
 
 outputSetup
 {
-    basic 			true;
-    iB  			true;
-    DEM 			true;
-    addModel 		false;
-    parallelDEM 	true;
+    basic 	     true;
+    iB  	     true;
+    DEM 	     true;
+    addModel 	     false;
+    parallelDEM      true;
 }
 DEM
 {
@@ -65,7 +65,7 @@ DEM
             nu      0.5;
             mu      0;
             adhN    0;
-			eps	 	0.75;
+	    eps     0.75;
         }
         
         wall
@@ -74,7 +74,7 @@ DEM
             nu      0.5;
             mu      0;
             adhN    0;
-			eps	 	0.75;
+	    eps     0.75;
         }
 
 		LcCoeff 0.55;		
@@ -121,14 +121,14 @@ DEM
 sphere
 {
 	fullyCoupledBody;
-	rho        			rho [1 -3 0 0 0 0 0] 4000;
-	material 			particle;
+	rho      rho [1 -3 0 0 0 0 0] 4000;
+	material 		particle;
 	updateTorque 		true;
 	sdBasedLambda		false;
 	interfaceSpan 		1.0;
 	startSynced 		false;
 	timesToSetStatic 	80;
-	bodyGeom 			sphere;
+	bodyGeom 		sphere;
 	sphere
 	{
 		radius 0.002;
@@ -266,10 +266,31 @@ paraFOAM -touch # to create .OpenFOAM file for visualisation in paraview
 ```
 after the simulation ends, you may proceed to visualization and optional post-processing.
 # Results visualization
-Several approaches might be used to visualize the results of the CFD-DEM simulation depending on the required level of detail. 
+Several approaches might be used to visualize the results of the DEM simulation depending on the required level of detail. 
 
 First is the minimalistic approach based only on Paraview and standard OpenFOAM-like postprocessing. Paraview with OpenFOAM plugin is started by running the command 
 
 `paraFOAM`
 
 from the case directory, which results in opening of a Paraview with a loaded file, in this case: "pouringSpheres.OpenFOAM." To set a suitable display, check the boxes marked within the red borders in the figure below and then click Apply.
+![PWoutputDEM1 0](https://github.com/user-attachments/assets/270234ab-3256-441b-9005-9e9841893253)
+Below, we show an example of visualization of the simulation's initial state. Note that lambda is the indicator field marking the particle positions. The `Treshold` filter is used to display only particle positions inside the system. 
+![PWoutputDEM2 0](https://github.com/user-attachments/assets/1f9de883-1f3a-4a99-afdf-910cc804b9e1)
+* The more advanced approach enables the display of full particle geometries. However, it requires additional postprocessing steps before launching Paraview. First, the initial time step has to be removed by running
+
+`rm -rf 0/`
+
+in the case folder, to be followed by
+
+`python3 sync_time_levels.py`
+
+Next, to covert all individual particle data into one file for each time level, the following script is to be executed
+
+`python3 merge_SphereData_to_VTK.py` 
+
+If everything proceeded correctly, the time levels present should be renamed to integer values starting with 0, and a new directory `VTKReconstruct/` should be present in the case folder.
+
+With the data prepared, the results are displayed in Paraview similarly as above. The VTK files for postprocessing `ParticleData..vtk` have to be loaded from `VTKReconstruct/` as shown in yellow-outlined boxes below. The loaded VTK files may be treated as common in Paraview. However, for VTK files surface option shows only particle centers, for the best view follow options highlighted in red-outlined boxes below, a possibility to change the solid particles color is depicted.
+![PWoutputDEM3 0](https://github.com/user-attachments/assets/a706b9c0-dc7b-43ac-af13-919264fee4a1)
+
+Questions regarding the tutorial may be posed in `Discussions` here on github or via email `openhfdib-dem@it.cas.cz`.
