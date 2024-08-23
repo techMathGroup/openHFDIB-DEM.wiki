@@ -51,9 +51,9 @@ outputSetup
 {
     basic 	     true;
     iB  	     true;
-    DEM 	     true;
+    DEM 	     false;
     addModel 	     false;
-    parallelDEM      true;
+    parallelDEM      false;
 }
 DEM
 {
