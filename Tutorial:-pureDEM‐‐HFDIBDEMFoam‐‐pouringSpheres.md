@@ -82,39 +82,39 @@ DEM
 
     collisionPatches
     {
-				wall0
-				{
-					material wall;
-					nVec (1.0 0.0 0.0);
-					planePoint (0.015 0.00 0.0);
-				}
-				wall1
-				{
-					material wall;
-					nVec (0.0 -1.0 0.0);
-					planePoint (0.00 -0.05 0.0);
-				}
+            wall0
+            {
+                material wall;
+                nVec (1.0 0.0 0.0);
+                planePoint (0.015 0.00 0.0);
+            }
+            wall1
+            {
+                material wall;
+                nVec (0.0 -1.0 0.0);
+                planePoint (0.00 -0.05 0.0);
+            }
 
-				wall2
-				{
-					material wall;
-					nVec (-1.0 0.0 0.0);
-					planePoint (-0.015 0.0 0.0);
-				}
+            wall2
+            {
+                material wall;
+                nVec (-1.0 0.0 0.0);
+                planePoint (-0.015 0.0 0.0);
+            }
 
-				wall3
-				{
-					material wall;
-					nVec (0.0 0.0 1.0);
-					planePoint ( 0.0 0.0 0.015);
-				}
+            wall3
+            {
+                material wall;
+                nVec (0.0 0.0 1.0);
+                planePoint ( 0.0 0.0 0.015);
+            }
 
-				wall4
-				{
-					material wall;
-					nVec (0.0 0.0 -1.0);
-					planePoint (0.0 0.0 -0.015);
-				}
+            wall4
+            {
+                material wall;
+                nVec (0.0 0.0 -1.0);
+                planePoint (0.0 0.0 -0.015);
+            }
     }
 }
 
